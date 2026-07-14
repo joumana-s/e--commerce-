@@ -1,182 +1,113 @@
-============================================================
-FULL-STACK E-COMMERCE PLATFORM — CAPSTONE PROJECT
-============================================================
+Full-Stack E-Commerce Project
+==============================
 
-------------------------------------------------------------
-1. PROJECT OVERVIEW
-------------------------------------------------------------
-A complete full-stack e-commerce platform built end to end:
-environment setup, a React (Vite) frontend, a Node.js/Express
-backend, a PostgreSQL database managed with Prisma, Dockerised
-services, authentication with role-based access control, product
-and shopping features (search, filter, sort, pagination, cart,
-image upload), and a full testing pyramid (unit, integration,
-component).
+About the project
+-----------------
+This is a full-stack online shop I built for the capstone. On the
+frontend you can browse products, filter and search them, look at a
+product detail page, add things to a cart and log in. There is also an
+admin area where you can add, edit and delete products and categories.
+The backend is a REST API built with Node and Express, and it talks to
+a PostgreSQL database through Prisma. Authentication uses JWT, and there
+is role-based access (regular customer vs admin).
 
-------------------------------------------------------------
-2. TECHNOLOGIES USED
-------------------------------------------------------------
+Everything runs with Docker, so you don't have to install anything
+yourself besides Docker Desktop.
+
+Technologies used
+-----------------
 Backend:
-  - Node.js (v18+ for local dev, Node 20 in containers)
-  - Express 5
-  - Prisma ORM + PostgreSQL
-  - JSON Web Tokens (JWT) for authentication
-  - Multer for product image upload
-  - Jest + Supertest for testing
+- Node.js
+- Express
+- Prisma ORM + PostgreSQL
+- JSON Web Tokens (JWT) for login
+- Multer for product image upload
 
 Frontend:
-  - React 18/19
-  - Vite
-  - Axios (API integration)
-  - React Query (@tanstack/react-query) for server state
-  - React Router for dynamic routing
-  - Context API (Auth + Cart)
-  - React Testing Library + Mock Service Worker (MSW) for tests
+- React (with Vite)
+- Axios for API calls
+- React Query for data fetching
+- React Router for navigation
+- Context API for auth and cart state
 
-DevOps:
-  - Docker + docker-compose
-  - Dockerfiles for frontend and backend
+Other:
+- Docker and docker-compose to run the whole thing
 
-------------------------------------------------------------
-3. PROJECT STRUCTURE
-------------------------------------------------------------
-project_1/
-├── docker-compose.yml        # Orchestrates db + backend + frontend
-├── Dockerfile.backend        # Root build context (packages backend + prisma)
-├── .env                      # Shared environment variables
-├── prisma/
-│   ├── schema.prisma         # Postgres + Prisma models
-│   └── seed.js               # Seeds admin, demo customer and 20 products
-├── backend/
-│   ├── Dockerfile            # (kept; Dockerfile.backend is used by compose)
-│   ├── src/
-│   │   ├── index.js          # Express app (exported; guarded listen)
-│   │   ├── controllers/      # auth, product, category, cart
-│   │   ├── routes/           # REST route definitions
-│   │   ├── middleware/       # auth (JWT), upload (multer)
-│   │   ├── utils/            # prisma client
-│   │   └── uploads/          # uploaded product images
-│   ├── tests/
-│   │   ├── unit/             # Jest unit tests (mocked Prisma)
-│   │   └── integration/      # Supertest integration tests
-│   └── prisma/seed.js        # (symlinked via root prisma)
-└── frontend/
-    ├── Dockerfile
-    ├── vitest.config.mjs     # Frontend test runner config
-    └── src/
-        ├── main.jsx, App.jsx
-        ├── pages/             # Home, Products, ProductDetail, Cart, Login, Admin
-        ├── components/        # Header
-        ├── context/           # AuthContext, CartContext
-        ├── services/          # api, auth, product, cart, category
-        ├── test/              # Vitest + RTL + MSW tests
-        └── styles.css
+How to run it (Docker)
+----------------------
+1. Install Docker Desktop and make sure it is running.
+2. Open a terminal in the project folder.
+3. Run:
 
-------------------------------------------------------------
-4. ENVIRONMENT VARIABLES (.env)
-------------------------------------------------------------
-A root .env file is provided and used by both the backend and the
-Docker Compose setup. Key variables:
-
-  DATABASE_URL=postgresql://postgres:Kmjaj2009%40@localhost:5432/ecommerce?schema=public
-  JWT_SECRET=supersecretkey
-  PORT=5000
-  VITE_API_URL=http://localhost:5000
-
-For Docker, Compose supplies DATABASE_URL (pointing at the `db`
-service) and sets VITE_API_URL=http://backend:5000 automatically.
-
-------------------------------------------------------------
-5. HOW TO RUN
-------------------------------------------------------------
-Option A — Docker (recommended, one command):
-  1. Start Docker Desktop.
-  2. From the project root:
        docker compose up --build
-  3. Open http://localhost:3000  (frontend)
-             http://localhost:5000  (backend API)
 
-Option B — Local development (no Docker):
-  1. Start a local PostgreSQL instance (database "ecommerce").
-  2. Backend:
-       cd backend
-       npm install
-       npx prisma generate
-       npx prisma migrate deploy      # or: npm run migrate
-       npm run seed
-       npm run dev
-  3. Frontend (separate terminal):
-       cd frontend
-       npm install
-       npm run dev
-  4. Open http://localhost:3000
+4. Wait a bit while it builds and starts. The first time it also runs
+   the database migrations and seeds some demo data.
+5. Open these in your browser:
+       Frontend:  http://localhost:3000
+       Backend:   http://localhost:5000
 
-Port notes:
-  - Backend: 5000   Frontend: 3000   PostgreSQL (host): 5432
-  - When using Docker, PostgreSQL is exposed on host 5433 so it
-    does not clash with a local Postgres on 5432.
+To stop it, press Ctrl+C in the terminal, or run "docker compose down".
 
-------------------------------------------------------------
-6. TESTING
-------------------------------------------------------------
-Backend tests (Jest unit + Supertest integration):
-  cd backend
-  npm test
-  - Unit tests mock Prisma and validate controller logic
-    (auth, product, cart).
-  - Integration tests use Supertest against the real Express app
-    and a running PostgreSQL database (the local DB on :5432).
+How to run it without Docker (local dev)
+----------------------------------------
+- Start your own PostgreSQL database named "ecommerce".
+- Backend:
+      cd backend
+      npm install
+      npx prisma generate
+      npx prisma migrate deploy
+      npm run seed
+      npm run dev
+- Frontend (another terminal):
+      cd frontend
+      npm install
+      npm run dev
+- Open http://localhost:3000
 
-Frontend tests (Vitest + React Testing Library + MSW):
-  cd frontend
-  npm test
-  - Component tests render real pages, mock the REST API with
-    MSW, and assert behaviour with React Testing Library.
+You can copy .env.example in the root, backend and frontend folders to
+a real .env file and fill in your own values. The .env files are not
+committed to the repo.
 
-------------------------------------------------------------
-7. PROJECT URLS
-------------------------------------------------------------
-  Frontend (UI):            http://localhost:3000
-  Backend API base:         http://localhost:5000/api
-  Products page:            http://localhost:3000/products
-  Product detail example:   http://localhost:3000/products/1
-  Cart page:                http://localhost:3000/cart
-  Admin dashboard:          http://localhost:3000/admin
-  API health check:         http://localhost:5000/api/ping
+Important notes
+---------------
+- Products, categories, the cart and the two demo accounts are created
+  by the seed script, so the shop already has data the first time you
+  run it.
+- The admin pages are only visible if you are logged in as the admin
+  account.
+- Product images are uploaded and served from the backend at /uploads.
+- PostgreSQL is exposed on port 5433 on your machine (so it doesn't
+  fight with a local Postgres on 5432). Inside Docker it uses 5432.
 
-------------------------------------------------------------
-8. REVIEWER TEST ACCOUNTS  (use these to test the app)
-------------------------------------------------------------
-ADMIN ACCOUNT (full access, can manage products/categories):
-  Email:    admin@example.com
-  Password: admin123
+Project URLs
+------------
+Frontend:            http://localhost:3000
+Backend:             http://localhost:5000
+Backend health check: http://localhost:5000/api/ping
 
-CUSTOMER ACCOUNT (can browse, add to cart, checkout flow):
-  Email:    customer@example.com
-  Password: customer123
+Test accounts (created by the seed data)
+-----------------------------------------
+These accounts are generated automatically when the project starts, so
+you don't need to create them yourself.
 
-How to use:
-  - Go to http://localhost:3000/login
-  - Log in as the ADMIN to access the Admin Dashboard
-    (http://localhost:3000/admin) and create/edit/delete products.
-  - Log in as the CUSTOMER (or register a new account) to add
-    products to the cart and view http://localhost:3000/cart.
-  - The seeded database already contains 20 products across
-    several categories, so the catalog is ready to browse
-    immediately after `npm run seed` (or on first Docker start).
+Admin:
+    Email:    admin@example.com
+    Password: admin123
 
-------------------------------------------------------------
-9. IMPORTANT NOTES
-------------------------------------------------------------
-- Authentication: JWT stored in localStorage; protected routes
-  and RBAC (customer vs admin) are enforced on the backend.
-- Product listing supports search, category filter, sort
-  (price asc/desc, newest) and responsive pagination that fits
-  the visible area; the Home page keeps its own featured grid.
-- Image upload uses Multer; uploaded files are served from
-  /uploads.
-- The backend src/index.js exports the app and only calls
-  app.listen() when run directly, so it can be imported by the
-  Supertest integration tests without starting a server.
+Customer:
+    Email:    customer@example.com
+    Password: customer123
 
-============================================================
+How to try it:
+- Go to http://localhost:3000/login
+- Log in as the admin to open the admin dashboard
+  (http://localhost:3000/admin) and manage products.
+- Log in as the customer (or sign up a new account) to add products
+  to the cart and view it at http://localhost:3000/cart.
+
+Project structure
+------------------
+backend/   -> Express API, Prisma schema, seed script
+frontend/  -> React app (Vite)
+docker-compose.yml -> starts db + backend + frontend together

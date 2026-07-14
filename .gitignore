@@ -7,6 +7,9 @@ node_modules
 # Generated Prisma client
 /generated/prisma
 
+# Uploaded product images (runtime generated)
+/backend/src/uploads/
+
 # Vite build output
 /frontend/dist
 
